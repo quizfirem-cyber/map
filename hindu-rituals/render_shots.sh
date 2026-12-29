@@ -5,6 +5,6 @@ for s in "$@"; do awk -v s=$s '$1==s{print $1, int($3*24+.5)-int($2*24+.5)}' scr
 while read s n; do echo "$s $n 0"; echo "$s $n 1"; done < $O/mine | xargs -P$(nproc) -L1 sh -c "$PY ${N}3d.py \$0 $O/f \$1 \$2 2 >> $O/log 2>&1"
 while read s n; do
   have=$(ls $O/f/$s-[0-9][0-9][0-9][0-9].jpg | wc -l); [ $have = $n ] || { echo "$s: $have of $n frames"; exit 1; }
-  ffmpeg -y -loglevel error -framerate 24 -i $O/f/$s-%04d.jpg -c:v libx264 -crf 10 -preset slow -pix_fmt yuv420p renders/$N-$s.mp4
+  ffmpeg -nostdin -y -loglevel error -framerate 24 -i $O/f/$s-%04d.jpg -c:v libx264 -crf 10 -preset slow -pix_fmt yuv420p renders/$N-$s.mp4
 done < $O/mine
 echo "all shots done"; ls -la renders
