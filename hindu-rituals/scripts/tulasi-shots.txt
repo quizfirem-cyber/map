@@ -1,0 +1,20 @@
+# shot  start  end
+plants 0.0 1.65
+open 1.65 4.1
+lamp 4.1 6.65
+four 6.65 9.75
+lakshmi 9.75 12.5
+feet 12.5 14.25
+house 14.25 17.6
+vishnu 17.6 21.7
+offer 21.7 25.7
+crown 25.7 28.0
+gold 28.0 31.3
+leaf 31.3 34.55
+wealth 34.55 36.8
+devotion 36.8 38.6
+water 38.6 41.8
+nature 41.8 44.6
+splash 44.6 48.15
+thanks 48.15 50.2
+end 50.2 56.7
