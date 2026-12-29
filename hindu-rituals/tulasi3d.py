@@ -389,7 +389,7 @@ def shot_wealth(M):
 def shot_nature(M):
     """A tulasi sprout grows out of the soil towards the sun."""
     world((1, 1, 1), 1); sky([(1, .72, .35), (.7, .75, .6), (.2, .42, .75)], .9); home_soil = ball((0, 0, -3.95), 4, M.soil, (1, 1, 1), 96); [setattr(b, 'co', b.co * (1 + .012 * noise.noise(b.co * 3))) for b in home_soil.data.vertices]
-    for i in range(70): a = i * 2.4; r = .5 + 3 * (i / 70) ** .6; plant(M, (r * math.cos(a), r * math.sin(a) + .6, math.sqrt(max(0, 16 - r * r)) - 3.97), R.uniform(.12, .3), 4, i, M.wleaf, .16, False) if i % 2 else None
+    for i in range(70): a = i * 2.4; r = .5 + 3 * (i / 70) ** .6; plant(M, (r * math.cos(a), r * math.sin(a) + .6, math.sqrt(max(0, 16 - (r * math.cos(a)) ** 2 - (r * math.sin(a) + .6) ** 2)) - 3.99), R.uniform(.12, .3), 4, i, M.wleaf, .16, False) if i % 2 else None
     T = plant(M, (0, 0, .03), 1.25, 11, 5); c = camera(42, 2.6); light('SUN', (3, 6, 4), 4.5, (1, .7, .35), .03, (0, 0, .5)); light('AREA', (-2.5, -4, 3), 170, (1, .92, .8), 3, (0, 0, .7)); D0 = [ball((0, 0, 0), .011, M.warm, seg=8) for _ in range(36)]
     def up(t, p):
         g = S(p / .8); T.scale = (.04 + .96 * g ** 1.3, .04 + .96 * g ** 1.3, .04 + .96 * g); T.rotation_euler = (.03 * math.sin(t * 1.6), .03 * math.sin(t * 1.3), (1 - g) * -1.2)
