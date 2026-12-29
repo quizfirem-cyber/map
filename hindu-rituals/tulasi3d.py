@@ -378,13 +378,13 @@ def shot_crown(M):
     return up
 def shot_wealth(M):
     """A tipping pot spills its gold while the light fades."""
-    studio((.16, .03, .06)); c = camera(46); pot = empty((-.55, 0, .02)); o = lathe([(0, 0), (.25, .01), (.5, .16), (.6, .42), (.52, .68), (.34, .82), (.32, .9), (.44, .98), (.42, .985), (.3, .9), (.32, .82), (.49, .67), (.56, .42), (.47, .18), (0, .05)], (0, 0, 0), M.gold, 80); o.parent = pot; A = light('AREA', (-2.5, -3.5, 4), 330, (1, .8, .55), 2, (0, 0, .5)); B = light('AREA', (3, 2, 3), 220, (1, .5, .3), 2, (0, 0, .5)); P = []
-    for i in range(110): a = R.uniform(-.62, .62); P.append((coin(M, .11), a, R.uniform(.55, 2.3), .15 + i * .014, R.uniform(.02, .12), R.uniform(-.25, .25), R.uniform(0, 6)))
+    studio((.16, .03, .06)); c = camera(42); pot = empty((-.55, 0, .02)); o = lathe([(0, 0), (.25, .01), (.5, .16), (.6, .42), (.52, .68), (.34, .82), (.32, .9), (.44, .98), (.42, .985), (.3, .9), (.32, .82), (.49, .67), (.56, .42), (.47, .18), (0, .05)], (0, 0, 0), M.gold, 80); o.parent = pot; A = light('AREA', (-2.5, -3.5, 4), 330, (1, .8, .55), 2, (0, 0, .5)); B = light('AREA', (3, 2, 3), 220, (1, .5, .3), 2, (0, 0, .5)); P = []
+    for i in range(110): a = R.uniform(-.62, .62); P.append((coin(M, .11), a, R.uniform(.45, 1.35), .15 + i * .014, R.uniform(.02, .12), R.uniform(-.25, .25), R.uniform(0, 6)))
     def up(t, p):
         k = S(t / .7); pot.rotation_euler = (0, 1.42 * k, 0); pot.location = (-.75, 0, .02 + .5 * k); m = Vector((0, 0, .95)); m.rotate(pot.rotation_euler); m += pot.location
         for o, a, d, t0, z, tl, w in P:
             u = min(1, max(0, (t - t0) / .62)); o.hide_render = t < t0; e = 1 - (1 - u) ** 2; o.location = (m.x + d * e * math.cos(a), d * e * math.sin(a) - .3 * e, max(z, m.z + .35 * u - (m.z + .35 - z) * u * u)); o.rotation_euler = (tl + (1 - u) * 8, tl + (1 - u) * 6, w)
-        f = 1 - .75 * S((p - .62) / .38); A.data.energy = 330 * f; B.data.energy = 220 * f; look(c, mix((.2, -5.5, 1.5), (.5, -5.2, 2.1), S(p)), mix((-.2, 0, .6), (.05, -.1, .4), S(p)))
+        f = 1 - .75 * S((p - .62) / .38); A.data.energy = 330 * f; B.data.energy = 220 * f; look(c, mix((.2, -5.5, 1.5), (.5, -5.2, 2.1), S(p)), mix((-.2, 0, .6), (.3, -.1, .4), S(p)))
     return up
 def shot_nature(M):
     """A tulasi sprout grows out of the soil towards the sun."""
