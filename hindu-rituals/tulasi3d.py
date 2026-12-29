@@ -356,9 +356,12 @@ def shot_feet(M):
     T, F = courtyard(M); c = camera(36); foot = []
     gm = mat('footgold', (1, .5, .08), .3, .6, Emission_Color=(1, .42, .05, 1), Emission_Strength=.12)
     for i in range(11):
-        sx = 1 if i % 2 else -1; y = -3.3 + i * .5; r = empty((1.05 + sx * .13 - .02 * i, y, .015)); r['s'] = i
-        for x, yy, a, b in ((0, -.1, .062, .07), (.012 * -sx, .0, .05, .1), (.0, .09, .085, .065)): q = ball((x, yy, 0), 1, gm, (a, b, .02), 20); q.parent = r
-        for k in range(5): q = ball((-sx * (.075 - .036 * k), .185 - .014 * k * k * .7, 0), 1, gm, (.024 - .002 * k, .028 - .002 * k, .018), 14); q.parent = r
+        sx = 1 if i % 2 else -1; y = -3.3 + i * .5; r = empty((1.05 + sx * .13 - .02 * i, y, .02)); r['s'] = i
+        out = [(-.03, -.2), (-.062, -.17), (-.07, -.11), (-.058, -.04), (-.05, .02), (-.066, .08), (-.074, .125), (-.05, .16), (0, .172), (.05, .158), (.078, .12), (.082, .06), (.072, -.02), (.068, -.1), (.058, -.17), (.025, -.202)]
+        c2 = D.curves.new('sole', 'CURVE'); c2.dimensions = '2D'; c2.fill_mode = 'BOTH'; c2.extrude = .006; c2.bevel_depth = .006; c2.bevel_resolution = 3; sp = c2.splines.new('NURBS'); sp.points.add(len(out) - 1); sp.use_cyclic_u = True
+        for q, (x, yy) in zip(sp.points, out): q.co = (x * -sx, yy, 0, 1)
+        q = D.objects.new('sole', c2); bpy.context.collection.objects.link(q); c2.materials.append(gm); q.parent = r
+        for x, yy, w in ((-.052, .2, .027), (-.012, .213, .019), (.022, .205, .017), (.051, .186, .0155), (.075, .16, .014)): q = ball((x * -sx, yy, 0), 1, gm, (w, w * 1.2, .012), 16); q.parent = r
         L = light('POINT', (0, 0, .25), 0, (1, .6, .2), .1); L.parent = r; foot.append((r, L))
     D0 = [ball((0, 0, 0), .011, M.warm, seg=8) for _ in range(30)]
     def up(t, p):
@@ -381,7 +384,7 @@ def shot_wealth(M):
         k = S(t / .7); pot.rotation_euler = (0, 1.42 * k, 0); pot.location = (-.75, 0, .02 + .5 * k); m = Vector((0, 0, .95)); m.rotate(pot.rotation_euler); m += pot.location
         for o, a, d, t0, z, tl, w in P:
             u = min(1, max(0, (t - t0) / .62)); o.hide_render = t < t0; e = 1 - (1 - u) ** 2; o.location = (m.x + d * e * math.cos(a), d * e * math.sin(a) - .3 * e, max(z, m.z + .35 * u - (m.z + .35 - z) * u * u)); o.rotation_euler = (tl + (1 - u) * 8, tl + (1 - u) * 6, w)
-        f = 1 - .75 * S((p - .62) / .38); A.data.energy = 330 * f; B.data.energy = 220 * f; look(c, mix((.2, -5.3, 1.5), (.7, -4.3, 2.0), S(p)), mix((-.3, 0, .6), (.5, -.1, .35), S(p)))
+        f = 1 - .75 * S((p - .62) / .38); A.data.energy = 330 * f; B.data.energy = 220 * f; look(c, mix((.2, -5.5, 1.5), (.5, -5.2, 2.1), S(p)), mix((-.2, 0, .6), (.05, -.1, .4), S(p)))
     return up
 def shot_nature(M):
     """A tulasi sprout grows out of the soil towards the sun."""
