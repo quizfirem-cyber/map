@@ -1,0 +1,17 @@
+# shot start end (seconds)
+hall 0 1.68
+whisper 1.68 4.72
+kailash 4.72 8.05
+linga 8.05 10.3
+ear 10.3 12.1
+carry 12.1 14.12
+reveal 14.12 16.75
+notice 16.75 18.85
+horns 18.85 21.5
+face 21.5 23.9
+wait 23.9 27.73
+bhakti 27.73 30.55
+ask 30.55 33.2
+give 33.2 35.43
+bloom 35.43 38.77
+end 38.77 43.39
