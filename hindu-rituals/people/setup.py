@@ -1,5 +1,5 @@
 import bpy, os, sys
-S='/tmp/claude-0/s/804174399656/scratchpad'
+S=os.environ['WORK']
 def enable():
     import addon_utils
     m='bl_ext.user_default.mpfb'

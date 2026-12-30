@@ -111,7 +111,7 @@ def linga(M, x, s=1.0):
     P = (x, 0, .55); R0 = lathe([(0, 0), (.78, 0), (.8, .1), (.58, .2), (.53, .36), (.66, .5), (.88, .57), (.9, .7), (.82, .75), (0, .75)], P, M.black, 96)
     lathe([(.42, .7)] + [(.42, .7 + i * .12) for i in range(1, 8)] + [(.42 * math.cos(a), 1.54 + .46 * math.sin(a)) for a in [k * math.pi / 16 for k in range(1, 9)]], P, M.black, 96)
     for dz in (0, .1, .2): tube([(x - .428 * math.cos(a), .428 * math.sin(a), 1.82 + dz) for a in [k * .09 for k in range(-9, 10)]], .024, M.ash)
-    ball((x - .43, 0, 1.92), .055, M.red, (.4, 1, 1), 18)
+    ball((x - .449, 0, 1.92), .055, M.red, (.4, 1, 1), 18)
     for i in range(34): a = i * math.tau / 34; flower((x + .53 * math.cos(a), .53 * math.sin(a), 1.38), .115, M.orange if i % 3 else M.white)
 def hall(M, glow_k=1, open_=False):
     """Nandi at x=0 looking along +X to the Shivalingam at x=8.2 through a pillared hall."""
@@ -163,7 +163,7 @@ def shot_ear(M):
     def up(t, p): [f.at(t) for f in F]; m.at(t, path, .45, S(t / .6)); G.data.energy = 5 * S(t / .8) * (1 + .3 * math.sin(t * 5)); look(c, mix((2.5, -3.5, 2.75), (2.0, -2.7, 2.6), glide(p)), mix((1.25, 0, 2.3), (1.2, -.2, 2.4), glide(p)), (1.3, -.35, 2.4))
     return up
 def shot_face(M):
-    F, N = nandi_hall(M); c = camera(60, 1.1)
+    F, N = nandi_hall(M, True); c = camera(60, 1.1)
     def up(t, p): [f.at(t) for f in F]; look(c, mix((3.7, -2.2, 2.35), (3.35, -1.2, 2.5), glide(p)), (1.4, 0, 2.3), (1.6, -.15, 2.4))
     return up
 def shot_carry(M):
@@ -251,14 +251,14 @@ def shot_linga(M):
     return up
 def shot_reveal(M):
     """Out of darkness a single beam finds Nandi."""
-    F, N = nandi_hall(M); L = [o for o in bpy.context.scene.objects if o.type == 'LIGHT' and o.data.type == 'AREA']; E = [l.data.energy for l in L]; K = light('SPOT', (2.6, -.6, 4.3), 0, (1, .84, .6), .15, (1.1, 0, 2.2)); K.data.spot_size = .75; K.data.spot_blend = .8; c = camera(40); rim = light('AREA', (-2.2, 0, 4.1), 160, (.35, .55, 1), 1.2, (1, 0, 2.3))
+    F, N = nandi_hall(M); L = [o for o in bpy.context.scene.objects if o.type == 'LIGHT' and o.data.type == 'AREA']; E = [l.data.energy for l in L]; K = light('SPOT', (2.6, -.6, 4.3), 0, (1, .84, .6), .15, (1.1, 0, 2.2)); K.data.spot_size = .75; K.data.spot_blend = .8; c = camera(35); rim = light('AREA', (-2.2, 0, 4.1), 160, (.35, .55, 1), 1.2, (1, 0, 2.3))
     def up(t, p):
         k = S((p - .22) / .4); [f.at(t, .25 + .75 * k) for f in F]
         for l, e in zip(L, E): l.data.energy = e * (.04 + .5 * k)
-        K.data.energy = 900 * k; bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = .06 + .25 * k; look(c, mix((5.3, -1.6, 1.5), (4.7, -1.1, 1.85), glide(p)), mix((.9, 0, 1.95), (1.0, 0, 2.1), glide(p)))
+        K.data.energy = 900 * k; bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = .06 + .25 * k; look(c, mix((4.75, -1.0, 1.5), (4.35, -.75, 1.85), glide(p)), mix((.9, 0, 1.95), (1.0, 0, 2.1), glide(p)))
     return up
 def shot_notice(M):
-    F, N = nandi_hall(M); light('AREA', (2.6, -4.4, 3.6), 130, (1, .74, .46), 1.6, (.2, 0, 1.4)); c = camera(24)
+    F, N = nandi_hall(M, True); light('AREA', (2.6, -4.4, 3.6), 130, (1, .74, .46), 1.6, (.2, 0, 1.4)); c = camera(24)
     def up(t, p): [f.at(t) for f in F]; look(c, mix((2.35, -4.55, 1.7), (1.15, -4.6, 2.05), glide(p)), mix((.75, 0, 1.6), (.35, 0, 1.6), glide(p)))
     return up
 def shot_horns(M):
