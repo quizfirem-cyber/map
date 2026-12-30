@@ -97,6 +97,7 @@ def falling(n, b_min, Ls, rads, m, seed=9):             # locks hanging from beh
     for i in range(n):
         sd = 1 if i % 2 else -1; b0 = b_min + (math.pi - b_min) * ((i * .618) % 1); d0 = (Vector((sd * math.sin(b0), 0, 0)) + fwd * math.cos(b0) + upv * (.22 - .5 * r.random())).normalized(); p0 = on(d0, .006); L_ = r.uniform(*Ls); front = b0 < 1.5; outw = Vector((sd * (.45 + .55 * r.random()), -.05 if front else .35 + .3 * r.random(), 0)); pts = []; v_ = Vector((d0.x * .6, d0.y * .6, -.3)); p = p0.copy(); ph = r.uniform(0, 6)
         for k in range(26):
+            if pts and (p - pts[-1]).length < .0015: p = pts[-1] + Vector((outw.x * .0005, outw.y * .0005, -.0015))   # never two points on one spot: Blender drops the ring and the poses stop matching
             pts.append(p.copy()); v_ = v_ * .72 + Vector((outw.x * .13 * (k < 9), outw.y * .11 * (k < 9), -.5)) * .28; st = v_.normalized() * (L_ / 25); sw = .0024 * math.sin(k * .8 + ph); p = p + st + Vector((sw, .6 * sw, 0)) + Vector([.0018 * noise.noise((i * 1.7, k * .5, q)) for q in (0, 5, 9)]); h = hb_full.find_nearest(p)
             if h[0] and ((p - h[0]).dot(h[1]) < .010): p = h[0] + h[1] * .010
         curve('fall', pts, lambda u, z_=r.uniform(*rads): z_ * (1 - .75 * u ** 3), m, res=4)
