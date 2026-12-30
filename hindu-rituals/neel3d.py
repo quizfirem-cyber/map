@@ -16,7 +16,7 @@ def smoke(name, col, k=1.0, dens=1.0, scale=2.4):
     tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader'); L(f, mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(em.outputs[0], mx.inputs[2]); o = N('ShaderNodeOutputMaterial'); L(mx.outputs[0], o.inputs[0]); return m
 class Puffs:
     def __init__(s, m, n):
-        O.mesh.primitive_plane_add(size=1); a = cur(); add(a, m, False); me = a.data; D.objects.remove(a); s.m = m; s.o = [obj(me) for _ in range(n)]; bpy.context.scene.cycles.transparent_max_bounces = 40
+        O.mesh.primitive_plane_add(size=1); a = cur(); add(a, m, False); me = a.data; D.objects.remove(a); s.m = m; s.o = [obj(me) for _ in range(n)]; bpy.context.scene.cycles.transparent_max_bounces = 128
         for o in s.o: o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
     def at(s, t, c, fn):
         """fn(i) -> location, size, opacity 0..1. Call after look()."""
