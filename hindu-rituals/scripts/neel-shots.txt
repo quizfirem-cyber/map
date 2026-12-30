@@ -1,0 +1,22 @@
+# shot start end (seconds)
+drip 0 3.3
+why 3.3 6.7
+churn 6.7 11.0
+pulla 11.0 12.1
+pullb 12.1 13.2
+poison 13.2 15.6
+worlds 15.6 18.5
+flee 18.5 20.05
+step 20.05 22.0
+drink 22.0 24.05
+hold 24.05 26.6
+throat 26.6 28.4
+blue 28.4 30.4
+neel 30.4 32.7
+pour 32.7 38.0
+seva 38.0 41.5
+home 41.5 43.9
+pain 43.9 46.1
+smile 46.1 48.1
+send 48.1 49.7
+end 49.7 52.767
