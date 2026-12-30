@@ -145,7 +145,7 @@ class Motes:
     def at(s, t, fn, sp=.3, k=1):
         for i, o in enumerate(s.o): u = (t * sp * (.8 + .4 * s.r[i][1]) + s.r[i][0]) % 1; o.location = fn(u, i); o.scale = (max(.001, k * math.sin(u * math.pi)) * (.6 + .8 * ((i * .37) % 1)),) * 3
 
-E = lambda p: .55 * p + .45 * S(p)                        # camera easing that never comes to a full stop
+glide = lambda p: .55 * p + .45 * S(p)                        # camera easing that never comes to a full stop
 _look = look
 def look(c, p, q, foc=None):
     """Camera with a trace of handheld drift, so no frame is ever frozen."""
@@ -155,21 +155,21 @@ def look(c, p, q, foc=None):
         elif 'dust' in o: a = o['dust']; o.location = (a[0] + .25 * noise.noise((t * .2, a[3], 0)) + .05 * t, a[1] + .25 * noise.noise((t * .2, a[3], 4)), a[2] + .25 * noise.noise((t * .2, a[3], 8)))
 def shot_hall(M):
     F, N = nandi_hall(M); c = camera(32)
-    def up(t, p): [f.at(t) for f in F]; look(c, mix((-5.6, -1.5, 3.1), (-3.4, -1.15, 3.15), E(p)), mix((2, 0, 1.75), (4, .1, 1.8), E(p)))
+    def up(t, p): [f.at(t) for f in F]; look(c, mix((-5.6, -1.5, 3.1), (-3.4, -1.15, 3.15), glide(p)), mix((2, 0, 1.75), (4, .1, 1.8), glide(p)))
     return up
 def shot_ear(M):
     F, N = nandi_hall(M); c = camera(62, 1.4); m = Motes(M, 46, .011); E = Vector((1.08, -.55, 2.42)); G = light('POINT', (1.2, -.75, 2.5), 0, (1, .62, .22), .08)
     def path(u, i): a = i * 2.4 + u * 7; r = (.34 * (1 - u) ** 1.2 + .015) * (.35 + ((i * .73) % 1)); return (E.x + .35 * (1 - u) + r * math.cos(a) * .6, E.y - .95 * (1 - u) + r * math.sin(a) * .3, E.z - .1 * (1 - u) + r * math.sin(a))
-    def up(t, p): [f.at(t) for f in F]; m.at(t, path, .45, S(t / .6)); G.data.energy = 5 * S(t / .8) * (1 + .3 * math.sin(t * 5)); look(c, mix((2.5, -3.5, 2.75), (2.0, -2.7, 2.6), E(p)), mix((1.25, 0, 2.3), (1.2, -.2, 2.4), E(p)), (1.3, -.35, 2.4))
+    def up(t, p): [f.at(t) for f in F]; m.at(t, path, .45, S(t / .6)); G.data.energy = 5 * S(t / .8) * (1 + .3 * math.sin(t * 5)); look(c, mix((2.5, -3.5, 2.75), (2.0, -2.7, 2.6), glide(p)), mix((1.25, 0, 2.3), (1.2, -.2, 2.4), glide(p)), (1.3, -.35, 2.4))
     return up
 def shot_face(M):
     F, N = nandi_hall(M); c = camera(60, 1.1)
-    def up(t, p): [f.at(t) for f in F]; look(c, mix((3.7, -2.2, 2.35), (3.35, -1.2, 2.5), E(p)), (1.4, 0, 2.3), (1.6, -.15, 2.4))
+    def up(t, p): [f.at(t) for f in F]; look(c, mix((3.7, -2.2, 2.35), (3.35, -1.2, 2.5), glide(p)), (1.4, 0, 2.3), (1.6, -.15, 2.4))
     return up
 def shot_carry(M):
     F, N = nandi_hall(M); c = camera(34); m = Motes(M, 90, .02); G = light('POINT', (2, 0, 2.4), 0, (1, .62, .22), .15)
     def path(u, i): a = i * 2.4 + u * 5; r = (.34 * math.sin(math.pi * u) + .03) * (.25 + ((i * .73) % 1)); return (1.5 + 6.3 * u, r * math.cos(a), 2.42 - .45 * u + .35 * math.sin(math.pi * u) + r * math.sin(a))
-    def up(t, p): [f.at(t) for f in F]; m.at(t, path, .4, 1); u = (t * .4) % 1; G.location = (1.5 + 6.3 * u, 0, 2.7); G.data.energy = 26 * math.sin(math.pi * u); look(c, mix((-1.5, -1.35, 3.35), (1.0, -1.0, 2.95), E(p)), mix((4.5, 0, 1.9), (8, 0, 1.75), E(p)))
+    def up(t, p): [f.at(t) for f in F]; m.at(t, path, .4, 1); u = (t * .4) % 1; G.location = (1.5 + 6.3 * u, 0, 2.7); G.data.energy = 26 * math.sin(math.pi * u); look(c, mix((-1.5, -1.35, 3.35), (1.0, -1.0, 2.95), glide(p)), mix((4.5, 0, 1.9), (8, 0, 1.75), glide(p)))
     return up
 def shot_kailash(M):
     """Shiva's meditation shown by a still Kailash night: trident, drum and crescent moon."""
@@ -197,7 +197,7 @@ def shot_kailash(M):
     mv = [(sx * -1.25 * math.sin(a), 0, 1.25 * math.cos(a)) for a in [k * math.pi / 40 for k in range(41)] for sx in (1, .55)]
     mo = obj(mesh(mv, [(2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2) for k in range(40)], M.moon), (3.2, 26, 14.4)); mo.rotation_euler = (0, -.95, 0); mo.scale = (1.25,) * 3
     glow_ = light('AREA', (3, 14, 13), 5200, (.55, .72, 1), 5, (0, 11, 4)); light('AREA', (-2.5, -3, 4), 90, (1, .75, .5), 1.5, (0, 0, 1.8)); light('AREA', (3, 2.5, 4), 170, (.45, .65, 1), 2, (0, 0, 1.6)); c = camera(38); m = Motes(M, 60, .012); [o.data.materials.clear() or o.data.materials.append(M.snow) for o in m.o]
-    def up(t, p): m.at(t, lambda u, i: (-3 + 6 * ((i * .37) % 1) + .3 * math.sin(t + i), -1.5 + 5 * ((i * .73) % 1), 4.6 - 4.6 * u), .12); look(c, mix((1.5, -6.6, .9), (.5, -5.3, 1.25), E(p)), mix((.25, 3, 3.1), (.2, 3, 2.75), E(p)))
+    def up(t, p): m.at(t, lambda u, i: (-3 + 6 * ((i * .37) % 1) + .3 * math.sin(t + i), -1.5 + 5 * ((i * .73) % 1), 4.6 - 4.6 * u), .12); look(c, mix((1.5, -6.6, .9), (.5, -5.3, 1.25), glide(p)), mix((.25, 3, 3.1), (.2, 3, 2.75), glide(p)))
     return up
 def shot_wait(M):
     """Days pass over Nandi while he keeps looking the same way."""
@@ -210,7 +210,7 @@ def shot_wait(M):
         ph = (p * 2.0 + .06) % 1; q = ph * 4; i = int(q) % 4; k = S(q - i); A, Z = day[i], day[(i + 1) % 4]; order = sorted(ramp, key=lambda e: e.position)
         for e, a, b in zip(order, A, Z): e.color = (*mix(a, b, k), 1)
         el = math.pi * ph / .72; up_ = math.sin(el) if ph < .72 else 0; SUN.data.energy = 5 * max(0, up_) ** .6; SUN.rotation_euler = (Vector((0, 0, 0)) - Vector((-6 * math.cos(el), -3.5, 1 + 6 * max(.05, up_)))).to_track_quat('-Z', 'Y').to_euler(); SUN.data.color = mix((1, .5, .2), (1, .93, .8), max(0, up_)); nt = S((ph - .6) / .12) * (1 - S((ph - .93) / .07)); fill.data.energy = 130 - 85 * nt
-        [f.at(t, max(.001, nt)) for f in L]; look(c, mix((3.1, -8.2, 2.0), (1.2, -7.4, 2.35), E(p)), mix((.2, 0, 2.55), (.35, 0, 2.3), E(p)))
+        [f.at(t, max(.001, nt)) for f in L]; look(c, mix((3.1, -8.2, 2.0), (1.2, -7.4, 2.35), glide(p)), mix((.2, 0, 2.55), (.35, 0, 2.3), glide(p)))
     return up
 from mathutils.bvhtree import BVHTree
 PEOPLE = os.environ.get('PEOPLE') or os.path.join(os.path.dirname(os.path.abspath(__file__)), 'people')
@@ -233,12 +233,12 @@ class Person:
 def shot_whisper(M):
     """A devotee leans in and whispers the wish into Nandi's ear."""
     F, N = nandi_hall(M, True); W = Person(M, 'man_whisper', (1.0, -1.6, 0), math.pi / 2); light('AREA', (3.8, -4.2, 3.7), 100, (1, .8, .6), 1.6, (1, -1.2, 2.2)); light('AREA', (-1.5, -3.8, 3.4), 80, (.55, .7, 1), 1.4, (1, -1.3, 2)); c = camera(44, 2.4)
-    def up(t, p): [f.at(t) for f in F]; W.at(t, S((t - .1) / 1.7), .25 * math.sin(max(0, t - 1.8) * 5) * .5); look(c, mix((4.2, -3.9, 2.7), (3.1, -3.55, 2.6), E(p)), mix((.95, -.95, 1.95), (1.02, -.95, 2.2), E(p)), (1.1, -1.1, 2.3))
+    def up(t, p): [f.at(t) for f in F]; W.at(t, S((t - .1) / 1.7), .25 * math.sin(max(0, t - 1.8) * 5) * .5); look(c, mix((4.2, -3.9, 2.7), (3.1, -3.55, 2.6), glide(p)), mix((.95, -.95, 1.95), (1.02, -.95, 2.2), glide(p)), (1.1, -1.1, 2.3))
     return up
 def shot_ask(M):
     F, N = nandi_hall(M, True); W = Person(M, 'woman_whisper', (.93, -1.58, 0), math.pi / 2, 1.68); light('AREA', (-1.4, -4.2, 3.6), 120, (1, .8, .6), 1.6, (1, -1.2, 2.2)); light('AREA', (4, -3, 3.4), 90, (.55, .7, 1), 1.4, (1, -1.3, 2)); c = camera(50, 2); m = Motes(M, 40, .01)
     def path(u, i): a = i * 2.4 + u * 6; q = (.07 + .05 * math.sin(math.pi * u)) * (.3 + ((i * .73) % 1)); return (1.05 + q * math.cos(a), -1.05 + .5 * u, 2.3 + .1 * u + q * math.sin(a))
-    def up(t, p): [f.at(t) for f in F]; m.at(t, path, .5, S((t - .9) / .6)); W.at(t, S((t + .3) / 1.5), .12 * math.sin(max(0, t - 1.2) * 5)); look(c, mix((-1.75, -3.5, 2.55), (-1.0, -3.4, 2.7), E(p)), mix((.95, -.95, 2.05), (1.05, -.9, 2.2), E(p)), (1.0, -1.1, 2.3))
+    def up(t, p): [f.at(t) for f in F]; m.at(t, path, .5, S((t - .9) / .6)); W.at(t, S((t + .3) / 1.5), .12 * math.sin(max(0, t - 1.2) * 5)); look(c, mix((-1.75, -3.5, 2.55), (-1.0, -3.4, 2.7), glide(p)), mix((.95, -.95, 2.05), (1.05, -.9, 2.2), glide(p)), (1.0, -1.1, 2.3))
     return up
 def shot_linga(M):
     """Undisturbed meditation: water falls drop by drop on the Shivalingam."""
@@ -247,7 +247,7 @@ def shot_linga(M):
         [f.at(t + 2) for f in F]
         for i, d in enumerate(G):
             u = ((t + i * .55) / 1.1) % 1; f_ = max(0, u - .35) / .2; d.location = (8.2, 0, 2.97 - .01 * u - .43 * min(1, f_) ** 2); k = .5 + .5 * S(u / .35); d.scale = (k, k, 1.35 * k); d.hide_render = f_ > 1; q = max(0, u - .55) / .45; rg[i].hide_render = f_ <= 1; w = .02 + .15 * q; rg[i].scale = (w, w, .1 * (1 - q)); rg[i].location = (8.2, 0, 2.555 - .035 * q)
-        look(c, mix((4.9, -1.0, 2.5), (5.5, -.55, 2.55), E(p)), mix((8.2, 0, 2.15), (8.2, 0, 2.3), E(p)), (7.8, 0, 2.2))
+        look(c, mix((4.9, -1.0, 2.5), (5.5, -.55, 2.55), glide(p)), mix((8.2, 0, 2.15), (8.2, 0, 2.3), glide(p)), (7.8, 0, 2.2))
     return up
 def shot_reveal(M):
     """Out of darkness a single beam finds Nandi."""
@@ -255,27 +255,27 @@ def shot_reveal(M):
     def up(t, p):
         k = S((p - .22) / .4); [f.at(t, .25 + .75 * k) for f in F]
         for l, e in zip(L, E): l.data.energy = e * (.04 + .5 * k)
-        K.data.energy = 900 * k; bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = .06 + .25 * k; look(c, mix((5.3, -1.6, 1.5), (4.7, -1.1, 1.85), E(p)), mix((.9, 0, 1.95), (1.0, 0, 2.1), E(p)))
+        K.data.energy = 900 * k; bpy.context.scene.world.node_tree.nodes['Background'].inputs[1].default_value = .06 + .25 * k; look(c, mix((5.3, -1.6, 1.5), (4.7, -1.1, 1.85), glide(p)), mix((.9, 0, 1.95), (1.0, 0, 2.1), glide(p)))
     return up
 def shot_notice(M):
     F, N = nandi_hall(M); light('AREA', (2.6, -4.4, 3.6), 130, (1, .74, .46), 1.6, (.2, 0, 1.4)); c = camera(24)
-    def up(t, p): [f.at(t) for f in F]; look(c, mix((2.35, -4.55, 1.7), (1.15, -4.6, 2.05), E(p)), mix((.75, 0, 1.6), (.35, 0, 1.6), E(p)))
+    def up(t, p): [f.at(t) for f in F]; look(c, mix((2.35, -4.55, 1.7), (1.15, -4.6, 2.05), glide(p)), mix((.75, 0, 1.6), (.35, 0, 1.6), glide(p)))
     return up
 def shot_horns(M):
     """The classic darshan: Shiva seen between Nandi's horns."""
     F, N = nandi_hall(M); c = camera(48)
-    def up(t, p): [f.at(t) for f in F]; look(c, mix((-1.5, 0, 3.15), (.1, 0, 3.02), E(p)), mix((8.2, 0, 1.75), (8.2, 0, 1.85), E(p)))
+    def up(t, p): [f.at(t) for f in F]; look(c, mix((-1.5, 0, 3.15), (.1, 0, 3.02), glide(p)), mix((8.2, 0, 1.75), (8.2, 0, 1.85), glide(p)))
     return up
 def shot_bhakti(M):
     """Two devotees pray, looking the same way as Nandi."""
     F, N = nandi_hall(M, True); W = [Person(M, 'man_pray', (2.75, .55, 0), -.1), Person(M, 'woman_pray', (3.1, -.65, 0), .02, 1.62)]; light('AREA', (6.0, -2.6, 3.6), 115, (1, .8, .6), 1.4, (2.9, 0, 2)); light('AREA', (2.6, -4, 3.4), 70, (.6, .72, 1), 1.4, (2.9, 0, 2)); c = camera(36, 2.8)
-    def up(t, p): [f.at(t) for f in F]; [w.at(t, S((t - .15 - .3 * i) / 1.6), .5 * S((t - 1.5 - .3 * i) / 1)) for i, w in enumerate(W)]; look(c, mix((5.0, -3.3, 2.1), (4.75, -2.3, 2.3), E(p)), mix((2.6, -.1, 1.8), (2.65, -.05, 1.98), E(p)), (3.0, -.3, 2.2))
+    def up(t, p): [f.at(t) for f in F]; [w.at(t, S((t - .15 - .3 * i) / 1.6), .5 * S((t - 1.5 - .3 * i) / 1)) for i, w in enumerate(W)]; look(c, mix((5.0, -3.3, 2.1), (4.75, -2.3, 2.3), glide(p)), mix((2.6, -.1, 1.8), (2.65, -.05, 1.98), glide(p)), (3.0, -.3, 2.2))
     return up
 def shot_give(M):
     """Patience flows from Nandi to a praying devotee."""
     F, N = nandi_hall(M, True); W = Person(M, 'woman_pray', (2.85, -.8, 0), math.pi - .38, 1.62); light('AREA', (1.6, -4.0, 3.5), 130, (1, .8, .6), 1.4, (2.9, -.7, 2)); light('AREA', (4.6, -2.8, 3.2), 60, (.55, .7, 1), 1, (2.9, -.7, 2.1)); G = light('POINT', (2.45, -.7, 2.3), 0, (1, .62, .22), .12); c = camera(38, 2.4); m = Motes(M, 90, .012)
     def path(u, i): a = i * 2.4 + u * 5; q = (.26 * math.sin(math.pi * u) + .04) * (.25 + ((i * .73) % 1)); return (1.8 + .6 * u, -.05 - .55 * u + q * math.cos(a), 2.3 - .25 * u + .12 * math.sin(math.pi * u) + q * math.sin(a))
-    def up(t, p): [f.at(t) for f in F]; m.at(t, path, .5, 1); G.data.energy = 8 * S(p / .5); W.at(t, S((t + .2) / 1.4), -.9 * S((t - .9) / 1.1)); look(c, mix((2.75, -4.3, 2.3), (2.6, -3.8, 2.35), E(p)), mix((2.0, 0, 2.05), (2.1, 0, 2.12), E(p)), (2.8, -.7, 2.3))
+    def up(t, p): [f.at(t) for f in F]; m.at(t, path, .5, 1); G.data.energy = 8 * S(p / .5); W.at(t, S((t + .2) / 1.4), -.9 * S((t - .9) / 1.1)); look(c, mix((2.75, -4.3, 2.3), (2.6, -3.8, 2.35), glide(p)), mix((2.0, 0, 2.05), (2.1, 0, 2.12), glide(p)), (2.8, -.7, 2.3))
     return up
 def shot_bloom(M):
     """Some wishes take time: a lotus bud opens slowly on a lamp-lit pond."""
