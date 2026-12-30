@@ -16,7 +16,7 @@ def smoke(name, col, k=1.0, dens=1.0, scale=2.4):
     tr = N('ShaderNodeBsdfTransparent'); mx = N('ShaderNodeMixShader'); L(f, mx.inputs[0]); L(tr.outputs[0], mx.inputs[1]); L(em.outputs[0], mx.inputs[2]); o = N('ShaderNodeOutputMaterial'); L(mx.outputs[0], o.inputs[0]); return m
 class Puffs:
     def __init__(s, m, n):
-        O.mesh.primitive_plane_add(size=1); a = cur(); add(a, m, False); me = a.data; D.objects.remove(a); s.m = m; s.o = [obj(me) for _ in range(n)]; bpy.context.scene.cycles.transparent_max_bounces = 40
+        O.mesh.primitive_plane_add(size=1); a = cur(); add(a, m, False); me = a.data; D.objects.remove(a); s.m = m; s.o = [obj(me) for _ in range(n)]; bpy.context.scene.cycles.transparent_max_bounces = 128
         for o in s.o: o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
     def at(s, t, c, fn):
         """fn(i) -> location, size, opacity 0..1. Call after look()."""
@@ -168,15 +168,36 @@ def blob(M, n=5):
     O.mesh.primitive_ico_sphere_add(subdivisions=n, radius=1); o = add(cur(), M.poison); co = np.array([v.co for v in o.data.vertices]); return o, co
 def wobble(o, co, t, k=.35, f=1.5, stretch=1.):
     d = np.array([1 + k * noise.noise((x * f, y * f, z * f - t * 1.3)) + k * .4 * noise.noise((x * f * 2.7, y * f * 2.7, z * f * 2.7 - t * 2)) for x, y, z in co]); v = co * d[:, None]; v[:, 2] *= stretch; o.data.vertices.foreach_set('co', v.astype(np.float32).ravel()); o.data.update()
+class Fluid:                                            # a splash of liquid: balls melted into one smooth skin
+    def __init__(s, m, lo=(-3.6, -3., -.9), hi=(3.6, 3., 5.6), h=.055): s.lo, s.h = np.array(lo), h; s.n = np.ceil((np.array(hi) - s.lo) / h).astype(int); s.o = obj(mesh([(0, 0, 0)], [], m)); s.o.data.materials.append(m) if not s.o.data.materials else None
+    def at(s, balls):
+        from skimage.measure import marching_cubes
+        F = np.zeros(s.n, np.float32)
+        for q, r_ in balls:
+            c = (np.array(q) - s.lo) / s.h; w = 1.75 * r_ / s.h; a = np.maximum(0, np.floor(c - w)).astype(int); b = np.minimum(s.n, np.ceil(c + w) + 1).astype(int)
+            if (b <= a).any() or r_ < s.h * .35: continue
+            X, Y, Z = np.ogrid[a[0]:b[0], a[1]:b[1], a[2]:b[2]]; d = ((X - c[0]) ** 2 + (Y - c[1]) ** 2 + (Z - c[2]) ** 2) * (s.h / r_) ** 2; F[a[0]:b[0], a[1]:b[1], a[2]:b[2]] += np.exp(2.2 * (1 - d))
+        me = s.o.data; me.clear_geometry()
+        if F.max() <= 1: return
+        F[:, :, 0] = 0; v, f, *_ = marching_cubes(F, 1.); v = v * s.h + s.lo; f = f[:, ::-1]; me.vertices.add(len(v)); me.vertices.foreach_set('co', v.astype(np.float32).ravel()); me.loops.add(f.size); me.loops.foreach_set('vertex_index', f.astype(np.int32).ravel()); me.polygons.add(len(f)); me.polygons.foreach_set('loop_start', np.arange(0, f.size, 3, dtype=np.int32)); me.polygons.foreach_set('use_smooth', np.ones(len(f), bool)); me.update(calc_edges=True); me.validate()
+def halahala(t, g, p):                                   # the poison: a boiling crown of liquid that flings long jets and drops outward
+    B = []; m = 44; gr = (.45 + .55 * g) * S((t - .12) / .35)
+    for k in range(9): a = k * 2.4; q = .62 * math.sqrt(k / 9); B.append(((q * math.cos(a), q * math.sin(a), -.35 + g * (.75 + .45 * noise.noise((k * 1.7, t * 2.2, 0))) * (1 - q * .6)), .62 * g))
+    for k in range(m):                                   # the wall of the crown: leans outward, its rim pulled into fingers
+        a = k * math.tau / m + .12 * math.sin(t * 2 + k); f = H(k, 11) * .6 + .4 * (.5 + .5 * math.sin(k * 2.39 + t * 3.2)); ht = g * (.95 + 2.3 * f ** 2.2 + .35 * p); n_ = 26
+        for i in range(n_): u = i / (n_ - 1); q = (.85 + .40 * p) + (.35 + 1.5 * f) * u ** 2.1; a_ = a + .22 * math.sin(u * 3.2 + k * 1.3 - t * 3) * u; B.append(((q * math.cos(a_), q * math.sin(a_), -.4 + (ht + .4) * (u - .16 * u ** 4)), gr * (.34 * (1 - u) ** .75 + .062 + .035 * math.sin(u * 14 - t * 11 + k) * (1 - u) + .055 * math.exp(-((u - 1) / .07) ** 2))))
+    for i in range(38):                                  # jets
+        w = t * .82 + H(i); c_ = int(w); w -= c_; a = i * 2.4 + 1.7 * c_; vr = .5 + 1.9 * H(i, c_ + 3); vz = 4.6 + 4.2 * H(i, c_ + 5)
+        for j in range(18):
+            u = w - j * .0115
+            if u > 0: x = .35 + vr * u * 1.4; B.append(((x * math.cos(a + .3 * u), x * math.sin(a + .3 * u), .2 + vz * u - 5.8 * u * u), gr * (.165 - .0085 * j) * (1 - .45 * w) * (1 - .75 * w * (j % 5 == 4)) * min(1, u * 9 + .3)))
+    return B
 def shot_poison(M):
     """The deadly Halahala bursts out of the sea."""
-    sea = Sea(M, .75, swirl=.45); mt = mandara(M); mt.location = (0, 6.5, 0); day_sky(((.10, .16, .42), (.03, .06, .20), (.004, .01, .05)), .8); K = light('POINT', (0, -.2, 1.6), 0, (.12, .42, 1), .6); light('AREA', (-5, -1, 6), 110, (.45, .6, 1), 3, (0, 0, 1)); light('AREA', (4, 5, 5), 420, (.4, .55, 1), 2, (0, 0, 2)); c = camera(28); o, co = blob(M); arms = []; r = random.Random(2)
-    for i in range(15): a = D.curves.new('arm', 'CURVE'); a.dimensions = '3D'; a.bevel_depth = 1; a.bevel_resolution = 6; sp = a.splines.new('POLY'); sp.points.add(27); a.materials.append(M.poison); arms.append((obj(a), sp, i * 2.4 + r.uniform(-.3, .3), r.uniform(.7, 1.2)))
-    F = Puffs(M.fume, 54); B = Puffs(M.soot, 30); dr = [ball((0, 0, 0), .05, M.poison, seg=10) for _ in range(46)]
+    sea = Sea(M, .75, swirl=.45); mt = mandara(M); mt.location = (0, 6.5, 0); day_sky(((.10, .16, .42), (.03, .06, .20), (.004, .01, .05)), .8); K = light('POINT', (0, -.2, 1.6), 0, (.12, .42, 1), .6); light('AREA', (-5, -1, 6), 110, (.45, .6, 1), 3, (0, 0, 1)); light('AREA', (4, 5, 5), 420, (.4, .55, 1), 2, (0, 0, 2)); c = camera(28); fl = Fluid(M.poison)
+    F = Puffs(M.fume, 54); B = Puffs(M.soot, 30); dr = [ball((0, 0, 0), .035, M.poison, seg=10) for _ in range(60)]
     def up(t, p):
-        tick(M, t * 1.6); g = S((t - .15) / .9); sea.dark(.45 + .5 * S(t / .8)); sea.at(t * 1.5, 1.05, -t); wobble(o, co, t * 2.4, .55, 1.05, 1.2); o.scale = (max(.01, (.72 + .62 * p) * g),) * 3; o.location = (0, 0, -1.2 + (2.5 + 1.0 * p) * g); K.data.energy = 700 * g * (1 + .25 * noise.noise((t * 6, 0, 0)))
-        for q, sp, a, L_ in arms:
-            for j, pt in enumerate(sp.points): u = j / 27; w = u * g; rr = .4 + 1.35 * L_ * w ** 1.2; an = a + 1.6 * w + .4 * math.sin(t * 2 + a); pt.co = (rr * math.cos(an), rr * math.sin(an), -.3 + g * (5.2 * L_ * u - 3.4 * u * u * L_) + .16 * math.sin(u * 9 - t * 6 + a), 1); pt.radius = (.24 * (1 - u) ** .8 + .02) * g
+        tick(M, t * 1.6); g = S((t - .15) / .9); sea.dark(.45 + .5 * S(t / .8)); sea.at(t * 1.5, 1.05, -t); fl.at(halahala(t, g, p)); K.data.energy = 700 * g * (1 + .25 * noise.noise((t * 6, 0, 0)))
         for i, d in enumerate(dr): u = (t * .75 + H(i)) % 1; an = i * 2.4; v = .8 + 1.7 * H(i, 3); d.location = (v * u * math.cos(an), v * u * math.sin(an), .2 + (4.2 + 2 * H(i, 5)) * u - 5 * u * u); d.scale = (g * (.4 + H(i, 7)),) * 3; d.hide_render = g < .3
         sh = .05 * g * (1 - .6 * p); look(c, V3(mix((.7, -8.6, 1.5), (-.3, -7.4, 1.15), glide(p))) + V3(noise.noise_vector((t * 9, 1, 2))) * sh, mix((0, 0, 1.5), (0, 0, 2.7), glide(p)))
         def sm(i, k): u = (t * .42 + H(i, k)) % 1; an = i * 2.4; rr = (.5 + 1.5 * u) * (.4 + H(i, 3)); return ((rr * math.cos(an), rr * math.sin(an) + .4, .1 + 5.2 * u * (.5 + g)), 1.3 + 3.0 * u, g * math.sin(math.pi * u) ** .7)
@@ -282,15 +303,35 @@ class Stream:
             for j in range(s.k): an = j * math.tau / s.k; r = s.w * (1 - .45 * q) * (1 + .5 * noise.noise((math.cos(an) * 1.1, math.sin(an) * 1.1 + 5, i * .30 - t * 8))); vs += [p.x + r * math.cos(an), p.y + r * math.sin(an), p.z]
         s.o.data.vertices.foreach_set('co', vs); s.o.data.update()
         for i, d in enumerate(s.d): u = (t * 1.7 + H(i)) % 1; an = i * 2.4; v = .25 + .55 * H(i, 3); d.location = (b.x + math.cos(an) * v * u * .8, b.y + math.sin(an) * v * u * .8, b.z + (1.1 + H(i, 5)) * u * .5 - 1.6 * u * u); d.scale = (1 - .5 * u,) * 3; d.hide_render = k < .98
+def pouring(t, a, b, sx):                                # water from the lip of a pot down to b, as a twisting rope that thins as it speeds up
+    B = []; T0, F_ = 1.0, .34; n = 52
+    for i in range(n):
+        u = i / (n - 1); age = t - T0 - F_ * u
+        if age < 0: continue
+        w = t * 2.9 - u * 1.25; sw = .030 * u; g = S(age / .25)
+        for k in (0, 1): c = (k * 2 - 1) * (.020 + .012 * noise.noise((w * 2, k * 5., sx * 3.))); an = w * 5 + sx; B.append(((a.x + (b.x - a.x) * u + c * math.cos(an) + sw * noise.noise((w * 1.7, 2. + k, sx * 4.)), a.y + (b.y - a.y) * u + c * math.sin(an) + sw * noise.noise((w * 1.7, 7. + k, sx * 4.)), a.z - (a.z - b.z) * (.35 * u + .65 * u * u)), (.35 + .65 * g) * (.052 - .016 * u) * (1 + .38 * noise.noise((w * 4.5, sx * 2., k * 3.)))))
+    return B
+def splash(t, b):                                        # where it lands: a wet cap that runs over the hair, and drops thrown off at random
+    B = []; e = S((t - 1.32) / .35)
+    if e <= 0: return B
+    for i in range(16): a = i * 2.4; r_ = .10 * math.sqrt((i + .5) / 16); B.append(((b.x + r_ * math.cos(a), b.y + r_ * math.sin(a), b.z + .015 - 2.2 * r_ * r_ + .012 * math.sin(t * 13 + i * 2)), .040 * e))
+    for i in range(90):
+        P_ = .34 + .30 * H(i, 2); w = (t - 1.3) / P_ + H(i, 4); c_ = int(w); w -= c_
+        if t - 1.3 < w * P_: continue
+        a = math.tau * H(i, c_ + 11); v = .35 + 1.25 * H(i, c_ + 23) ** 1.5; vz = .55 + 1.7 * H(i, c_ + 37); s_ = w * P_
+        for j in range(2 + int(3 * H(i, c_ + 41))): q_ = max(0, s_ - j * .010); B.append(((b.x + (.05 + v * q_) * math.cos(a), b.y + (.05 + v * q_) * math.sin(a), b.z + .02 + vz * q_ - 4.9 * q_ * q_), (.009 + .010 * H(i, c_ + 5)) * (1 - .12 * j) * (1 - .5 * w)))
+    return B
 def shot_pour(M):
     """The gods pour water over Shiva to cool the burning poison."""
-    s = shiva_set(M, 'shiva_bless'); nz = neck_z(s); top = s.o.location.z + 1.62 * float(s.K[0][:, 2].max()) + .22; shiva_light((0, 0, nz), .95); light('POINT', (0, -.5, nz), 1.6, (.05, .32, 1), .10); D2 = [Cast(M, 'deva_pour', (sx * 1.24, .20, 1.02), math.pi if sx > 0 else 0, 1.58, 3 + i) for i, sx in enumerate((-1, 1))]; [cup(d) for d in D2]; ks = [kalash(M, .92) for _ in D2]; st = [Stream(M) for _ in D2]; W = Puffs(M.steam, 30); C_ = Puffs(M.mist, 26); c = camera(36, 4)
-    light('AREA', (-3.4, -3.2, 4.4), 130, (1, .82, .6), 1.4, (-1.3, 0, 2.6)); light('AREA', (3.4, -3.2, 4.4), 130, (1, .82, .6), 1.4, (1.3, 0, 2.6)); run = [ball((0, 0, 0), .0075, M.flow, (1, .7, 2.6), 10) for _ in range(54)]; r = random.Random(4); fz = np.array(s.K[0]); fz = fz[(fz[:, 1] < -.0) & (np.abs(fz[:, 0]) < .2) & (fz[:, 2] > .95)]
+    s = shiva_set(M, 'shiva_bless'); nz = neck_z(s); top = s.o.location.z + 1.62 * float(s.K[0][:, 2].max()) + .22; shiva_light((0, 0, nz), .95); light('POINT', (0, -.5, nz), 1.6, (.05, .32, 1), .10); D2 = [Cast(M, 'deva_pour', (sx * 1.24, .20, 1.02), math.pi if sx > 0 else 0, 1.58, 3 + i) for i, sx in enumerate((-1, 1))]; [cup(d) for d in D2]; ks = [kalash(M, .92) for _ in D2]; wt = Fluid(mat('stream', (.30, .62, .95), .03, 0, Transmission_Weight=.80, IOR=1.33, Emission_Color=(.10, .42, 1, 1), Emission_Strength=.16, Coat_Weight=1), (-1.05, -.55, top - .55), (1.05, .60, top + .95), .0125); W = Puffs(M.steam, 30); C_ = Puffs(M.mist, 26); c = camera(36, 4)
+    light('AREA', (-3.4, -3.2, 4.4), 130, (1, .82, .6), 1.4, (-1.3, 0, 2.6)); light('AREA', (3.4, -3.2, 4.4), 130, (1, .82, .6), 1.4, (1.3, 0, 2.6)); wet = mat('wet', (.62, .72, .95), .04, 0, Transmission_Weight=.75, IOR=1.33, Coat_Weight=1); run = [ball((0, 0, 0), .0042, wet, (1, .7, 1.5 + 3.5 * H(i, 9)), 10) for i in range(44)]; r = random.Random(4); fz = np.array(s.K[0]); fz = fz[(fz[:, 1] < -.0) & (np.abs(fz[:, 0]) < .2) & (fz[:, 2] > .95)]
     cols = [(r.uniform(-.17, .17), r.random(), r.uniform(.5, .9)) for _ in run]
     def up(t, p):
         u = S((t - .1) / 1.2); s.at(t, .12 * S((t - 2.4) / 2), -.3 * S((t - 1) / 2)); s.throat(1.25 - .45 * S((t - 1.8) / 3) + .06 * math.sin(t * 6)); fl = S((t - 1.0) / .5)
-        for d, k, w, sx in zip(D2, ks, st, (-1, 1)):
-            d.at(t, u); h = d.palm(u); tilt = 1.18 * S((t - .75) / .55); k.location = h + V3((-sx * .02, 0, .16)); k.rotation_euler = (0, -sx * tilt, 0); lip = V3((0, 0, .245)); lip.x = -sx * .17; lip.rotate(k.rotation_euler); w.at(t + sx, k.location + lip, (sx * .035, -.02, top - .10), fl)
+        B = []; hd_ = V3((0, -.02, top - .13))
+        for d, k, sx in zip(D2, ks, (-1, 1)):
+            d.at(t, u); h = d.palm(u); tilt = 1.18 * S((t - .75) / .55); k.location = h + V3((-sx * .02, 0, .16)); k.rotation_euler = (0, -sx * tilt, 0); lip = V3((0, 0, .245)); lip.x = -sx * .17; lip.rotate(k.rotation_euler); B += pouring(t, k.location + lip, hd_ + V3((sx * .03, 0, 0)), sx)
+        wt.at(B + splash(t, hd_))
         for o, (x, ph, v) in zip(run, cols):
             q = (t * v + ph) % 1; z = 1.60 - .62 * q; near = fz[np.argmin((fz[:, 0] - x) ** 2 + (fz[:, 2] - z) ** 2)]; o.location = s.world((x, float(near[1]) - .004, z)); o.hide_render = fl < .9 or t < 1.5 + .7 * ph
         look(c, mix((-.8, -5.1, nz + .80), (.30, -3.75, nz + .22), glide(p)), mix((0, 0, nz + .26), (0, 0, nz + .34), glide(p)), (0, -.2, nz + .1)); W.at(t * 1.5, c, lambda i: (lambda v: ((.55 * math.sin(i * 2.4) * (.4 + v), -.1 + .3 * H(i, 3), nz + .1 + 1.1 * v), .4 + .9 * v, .55 * fl * math.sin(math.pi * v)))((t * .45 + H(i)) % 1)); C_.at(t, c, lambda i: ((-3.2 + 6.4 * H(i) + .15 * t, .5 + 4.5 * H(i, 3), .05 + .95 * H(i, 5)), 1.9 + 1.3 * H(i, 7), .75) if i < 12 else (((1 if i % 2 else -1) * (.90 + .85 * H(i, 3)), -.55 + .3 * H(i, 5), .85 + .30 * H(i, 7)), 1.0 + .5 * H(i, 2), 1.5))
