@@ -105,7 +105,7 @@ class Hero(Cast):
     """Ashwatthama. gem/wound switch his jewel and the gash it leaves; walk() strides with planted feet."""
     V = 1.02                                             # metres per walk cycle at scale 1
     def __init__(s, M, who, loc, face, k=1.6, seed=0, gem=False, wound=1., wet=False):
-        Cast.__init__(s, M, who, loc, face, k, seed); s.gem = [o for o in s.me if '_mani' in o.name]; s.gash = [o for o in s.me if '_gash' in o.name]; s.show(gem, wound); s.h = float(s.K[0][:, 2].max())
+        Cast.__init__(s, M, who, loc, face, k, seed); s.gem = [o for o in s.me if '_mani' in o.name]; s.gash = [o for o in s.me if '_gash' in o.name]; s.show(gem, wound); [setattr(o, 'hide_render', True) for o in s.me if ('hair1' in o.name or 'hair2' in o.name) and who in ('ashwa_walk', 'ashwa_plead')]; s.h = float(s.K[0][:, 2].max())
         for m in {m for o in s.me for m in o.data.materials if m}:
             b = m.node_tree.nodes.get('Principled BSDF')
             if b and m.name.startswith('skin'): b.inputs['Roughness'].default_value = .30 if wet else .44; b.inputs['Coat Weight'].default_value = .55 if wet else .10; b.inputs['Coat Roughness'].default_value = .12
@@ -375,7 +375,7 @@ def shot_believe(M):
     """Dawn again. The flower is there, and wet footprints lead away."""
     F, door = crypt(M, True, -1.5); light('AREA', (-8.5, 0, 3.2), 1000, (1, .62, .28), 1.8, (-1, 0, .6)); b = beam(M, (-7.4, 0, 2.9), (-.6, 0, 1.0), .9, 1.5, (1, .62, .28), .10); light('AREA', (-3.4, -2, 4), 90, (.7, .76, 1), 1.5, (-1, 0, .5)); light('AREA', (2.3, 1.4, 4.2), 90, (1, .7, .4), 1, (-2, 0, 0)); wm = mat('wetp', (.040, .032, .027), .05, 0, Coat_Weight=1); g = Geo()
     for i in range(9):                                   # bare wet feet walking to the door
-        x = -1.35 - .46 * i; sd = .15 if i % 2 else -.15; T = Matrix.Translation((x, sd, .012)); el = lambda cx, cy, a, b_: ([(cx, cy, .0)] + [(cx + a * math.cos(q), cy + b_ * math.sin(q), 0) for q in [k * math.tau / 20 for k in range(20)]], [(0, k + 1, (k + 1) % 20 + 1) for k in range(20)]); g.put(el(.13, 0, .065, .050), T); g.put(el(-.06, .012 * (1 if i % 2 else -1), .105, .056), T); g.put(el(.02, .02 * (1 if i % 2 else -1), .10, .036), T); [g.put(el(-.172 - .012 * (1 - abs(j - 1) * .6), (-.045 + .024 * j) * (-1 if i % 2 else 1), .020 - .002 * j, .0125), T) for j in range(5)]
+        x = -1.35 - .46 * i; sd = .15 if i % 2 else -.15; T = Matrix.Translation((x, sd, .012)); el = lambda cx, cy, a, b_: ([(cx, cy, a * .02)] + [(cx + a * math.cos(q), cy + b_ * math.sin(q), a * .02) for q in [k * math.tau / 20 for k in range(20)]], [(0, k + 1, (k + 1) % 20 + 1) for k in range(20)]); g.put(el(.13, 0, .065, .050), T); g.put(el(-.06, .012 * (1 if i % 2 else -1), .105, .056), T); g.put(el(.02, .02 * (1 if i % 2 else -1), .10, .036), T); [g.put(el(-.172 - .012 * (1 - abs(j - 1) * .6), (-.045 + .024 * j) * (-1 if i % 2 else 1), .020 - .002 * j, .0125), T) for j in range(5)]
     obj(mesh(g.v, g.f, wm)); c = camera(34, 3.2); m = Motes(M, 90, .007); box((-9, 0, -.12), (7, 9, .2), M.slab, .01); w = bpy.context.scene.world.node_tree.nodes['Background']; w.inputs[0].default_value = (.10, .070, .048, 1)
     def up(t, p): b(.10 + .02 * math.sin(t)); m.at(t, lambda u, i: (-5 + 5.5 * H(i, 3), -1.2 + 2.4 * H(i, 5), .3 + 2.8 * u), .12); look(c, mix((-5.0, -1.0, 1.35), (-3.5, -.8, 2.35), glide(p)), mix((-2.4, .0, .15), (-.1, 0, 2.05), S((p - .15) / .8)), mix((-2.2, 0, .1), (-.2, 0, 2.55), S(p)))
     return up
