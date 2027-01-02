@@ -1,10 +1,11 @@
 #!/bin/bash
-# people/build.sh <python with bpy, scikit-image> <empty work folder>: downloads the free CC0 MakeHuman assets and rebuilds the animated devotees, or with a third argument "neel" the cast of the Neelakantha video, into people/*.blend
+# people/build.sh <python with bpy, scikit-image> <empty work folder>: downloads the free CC0 MakeHuman assets and rebuilds the animated devotees, or with a third argument "neel" or "asva" the cast of the Neelakantha or Ashwatthama video, into people/*.blend
 set -e; PY=$(realpath -s "$1"); mkdir -p "$2"; export PY WORK=$(realpath "$2"); HERE=$(cd "$(dirname "$0")" && pwd); export BLENDER_USER_RESOURCES=$WORK/blres; mkdir -p $WORK/dl/sys $WORK/ch $WORK/blres
 H=c075b3e9b94b8e5556a5f03f4653602d02ea306de08126e8f55ed6dee28a2dad
 curl -fsSL --retry 8 --retry-all-errors -C - https://extensions.blender.org/download/sha256:$H/add-on-mpfb-v2.0.18.zip -o $WORK/dl/mpfb.zip; echo "$H  $WORK/dl/mpfb.zip" | sha256sum -c -
 curl -fsS --retry 8 --retry-all-errors -C - https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip -o $WORK/dl/system.zip; unzip -q -o $WORK/dl/system.zip -d $WORK/dl/sys
 cp $HERE/*.py $WORK/ch/; cd $WORK/ch; $PY setup.py > setup.log 2>&1
+[ "$3" = asva ] && exec bash $HERE/build_asva.sh "$PY" "$WORK"   # the cast of the Ashwatthama video, limited by CAST
 run() { $PY dress.py $1 $2 $(python3 -c "print($3/4)") $WORK/ch/$1_$2-$3.blend > d-$1-$2-$3.log 2>&1 || { echo "failed: $*"; exit 1; }; }; export -f run
 if [ "$3" = neel ]; then
   one() { OPENBLAS_NUM_THREADS=1 $PY ${4} $1 $2 $(python3 -c "print($3/4)") $WORK/ch/$1_$2-$3.blend > d-$1-$2-$3.log 2>&1; grep -q "^OK" d-$1-$2-$3.log || { echo "failed: $*"; exit 1; }; }; export -f one

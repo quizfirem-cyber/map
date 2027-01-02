@@ -65,14 +65,14 @@ class Cast(Person):
             for o in me: q = o.copy(); bpy.context.collection.objects.link(q); q.parent = r
         s.th = [n for o in me for m in o.data.materials if m for n in m.node_tree.nodes if n.name == 'THROAT']; s.loc = V3(loc); s.sc = k
         kb = s.body.data.shape_keys.key_blocks; n = len(s.body.data.vertices); s.K = []
-        for q in ['Basis', 'K1', 'K2', 'K3', 'K4']: a = np.zeros(n * 3, np.float32); kb[q].data.foreach_get('co', a); s.K.append(a.reshape(-1, 3))
+        for q in [b.name for b in kb if b.name == 'Basis' or b.name[1:].isdigit()]: a = np.zeros(n * 3, np.float32); kb[q].data.foreach_get('co', a); s.K.append(a.reshape(-1, 3))
         for m in {m for o in me for m in o.data.materials if m and m.name.startswith('skin_shiva')}:   # Shiva's skin: ash-smeared, bluish
             for n in m.node_tree.nodes:
                 if n.type == 'MIX' and n.blend_type == 'MULTIPLY': n.inputs[7].default_value = (.255, .43, .80, 1)
     def throat(s, v): [setattr(n.outputs[0], 'default_value', v) for n in s.th]
     def pick(s, k, centre, r): s.ids = np.where(np.linalg.norm(s.K[k] - np.array(centre), axis=1) < r)[0]; return s
     def world(s, p, face=None): R_ = Matrix.Rotation(s.face + math.pi / 2, 3, 'Z'); return s.o.location + R_ @ V3(p) * s.sc
-    def palm(s, u): u = min(1, max(0, u)) * 4; i = min(3, int(u)); a = s.K[i][s.ids].mean(0); b = s.K[i + 1][s.ids].mean(0); return s.world(a + (b - a) * (u - i))
+    def palm(s, u): m_ = len(s.K) - 1; u = min(1, max(0, u)) * m_; i = min(m_ - 1, int(u)); a = s.K[i][s.ids].mean(0); b = s.K[i + 1][s.ids].mean(0); return s.world(a + (b - a) * (u - i))
 def stars(M, n=420, y=34, seed=4):
     r = random.Random(seed); st = Geo(); oc = ([(0, 0, -1), (1, 0, 0), (0, 1, 0), (-1, 0, 0), (0, -1, 0), (0, 0, 1)], [(0, 2, 1), (0, 3, 2), (0, 4, 3), (0, 1, 4), (5, 1, 2), (5, 2, 3), (5, 3, 4), (5, 4, 1)])
     for _ in range(n): st.put(oc, Matrix.Translation((r.uniform(-26, 26), y, r.uniform(-6, 38))) @ Matrix.Scale(r.uniform(.02, .06), 4))

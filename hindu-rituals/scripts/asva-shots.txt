@@ -1,0 +1,24 @@
+# shot start end (seconds)
+lock 0 1.82
+empty 1.82 3.52
+dawn 3.52 5.6
+flower 5.6 7.65
+fort 7.65 10.5
+who 10.5 12.32
+name 12.32 14.17
+ashwa 14.17 15.3
+camp 15.3 18.0
+sleep 18.0 19.35
+slay 19.35 21.0
+krishna 21.0 22.4
+gem 22.4 23.8
+curse 23.8 25.88
+nodeath 25.88 27.32
+wander 27.32 30.65
+alive 30.65 33.25
+steps 33.25 35.1
+sorry 35.1 37.42
+ask 37.42 39.62
+death 39.62 41.6
+believe 41.6 43.25
+end 43.25 46.8
